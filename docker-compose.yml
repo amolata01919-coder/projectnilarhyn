@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+
+  db:
+    image: mysql:8.0
+    container_name: agridirect_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: agridirect
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: agridirect
+      MYSQL_PASSWORD: secret
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - agridirect_network
+
+  backend:
+    build:
+      context: ./agridir-backend
+      dockerfile: Dockerfile
+    container_name: agridirect_backend
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes: 
+      - ./agridir-backend:/var/www
+    depends_on:
+      - db
+    # env_file:
+    #   - ./agridir-backend/.env
+    # environment:
+    #   APP_NAME: AgriDirect
+    #   APP_ENV: production
+    #   APP_DEBUG: "true"
+    #   APP_URL: http://localhost:8000
+    #   DB_CONNECTION: mysql
+    #   DB_HOST: db
+    #   DB_PORT: 3306
+    #   DB_DATABASE: agridirect
+    #   DB_USERNAME: agridirect
+    #   DB_PASSWORD: secret
+    #   SANCTUM_STATEFUL_DOMAINS: localhost:5173
+    #   SESSION_DOMAIN: localhost
+    networks:
+      - agridirect_network
+
+  frontend:
+    build:
+      context: ./agridirect-frontend
+      dockerfile: Dockerfile
+    container_name: agridirect_frontend
+    restart: always
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - agridirect_network
+
+networks:
+  agridirect_network:
+    driver: bridge
+
+volumes:
+  db_data:
